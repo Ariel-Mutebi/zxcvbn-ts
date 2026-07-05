@@ -449,8 +449,14 @@ export function uppercaseVariations(match: DictionaryMatch): number {
         if (regex.test(lettersOnly)) return 2
     }
 
-    const U = [...lettersOnly].filter((c) => /[A-Z]/.test(c)).length
-    const L = [...lettersOnly].filter((c) => /[a-z]/.test(c)).length
+    let U = 0
+    for (let i = 0; i < lettersOnly.length; i++) {
+        const code = lettersOnly.charCodeAt(i)
+        if (code >= 65 && code <= 90) {
+            U++
+        }
+    }
+    const L = lettersOnly.length - U
 
     let variations = 0
 
@@ -465,11 +471,19 @@ export function l33tVariations(match: DictionaryMatch): number {
     if (!match.l33t) return 1
 
     let variations = 1
+    const tokenLower = match.token.toLowerCase()
 
     for (const [subbed, unsubbed] of Object.entries(match.sub ?? {})) {
-        const chrs = match.token.toLowerCase().split("")
-        const S = chrs.filter((c) => c === subbed).length
-        const U = chrs.filter((c) => c === unsubbed).length
+        let S = 0
+        let U = 0
+        for (let i = 0; i < tokenLower.length; i++) {
+            const c = tokenLower.charAt(i)
+            if (c === subbed) {
+                S++
+            } else if (c === unsubbed) {
+                U++
+            }
+        }
 
         if (S === 0 || U === 0) {
             variations *= 2

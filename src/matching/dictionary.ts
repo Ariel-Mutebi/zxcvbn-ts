@@ -14,13 +14,18 @@ export function dictionaryMatch(
     const passwordLower = password.toLowerCase()
 
     const passwordNormalized = passwordLower.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    const hasDiacritics = passwordLower !== passwordNormalized
 
-    for (const [dictionaryName, rankedDict] of Object.entries(rankedDictionaries)) {
-        for (let i = 0; i < passwordLength; i++) {
-            for (let j = i; j < passwordLength; j++) {
-                const word = passwordLower.slice(i, j + 1)
-                const wordNormalized = passwordNormalized.slice(i, j + 1)
-                const matched = word in rankedDict ? word : wordNormalized in rankedDict ? wordNormalized : null
+    const dictEntries = Object.entries(rankedDictionaries)
+
+    for (let i = 0; i < passwordLength; i++) {
+        for (let j = i; j < passwordLength; j++) {
+            const word = passwordLower.slice(i, j + 1)
+            const wordNormalized = hasDiacritics ? passwordNormalized.slice(i, j + 1) : ""
+            const token = password.slice(i, j + 1)
+
+            for (const [dictionaryName, rankedDict] of dictEntries) {
+                const matched = word in rankedDict ? word : hasDiacritics && wordNormalized in rankedDict ? wordNormalized : null
 
                 if (matched) {
                     const rank = rankedDict[matched]
@@ -29,7 +34,7 @@ export function dictionaryMatch(
                         pattern: "dictionary",
                         i,
                         j,
-                        token: password.slice(i, j + 1),
+                        token,
                         matched_word: matched,
                         rank,
                         dictionary_name: dictionaryName,

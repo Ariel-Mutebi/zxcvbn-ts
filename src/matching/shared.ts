@@ -91,7 +91,7 @@ export function _mod(x: number, y: number): number {
 }
 
 export function sorted<T extends Match>(matches: T[]): T[] {
-    return [...matches].sort((a, b) => a.i - b.i || a.j - b.j)
+    return matches.sort((a, b) => a.i - b.i || a.j - b.j)
 }
 
 // Shared across scoring.ts and feedback.ts to keep penalty logic in sync

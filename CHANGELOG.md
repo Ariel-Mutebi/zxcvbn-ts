@@ -2,6 +2,33 @@
 
 All notable changes to **zxcvbn-ts** are documented here.
 
+## [2.3.2] — July 2026
+
+### Performance
+
+- **`sorted()` in `matching/shared.ts`** — removed unnecessary array clone; `[...matches].sort()` replaced with `matches.sort()` (in-place). Safe because every call site passes a locally-built array that is immediately returned and never reused.
+
+- **`dictionaryMatch()` in `matching/dictionary.ts`** — loop order inverted from `dict → position` to `position → dict`, so `password.slice(i, j+1)` and `token` are computed once per position pair instead of once per dictionary. Added `hasDiacritics` guard so the NFD normalization slice is only computed for passwords that actually contain diacritics.
+
+- **`uppercaseVariations()` in `scoring.ts`** — replaced two `[...str].filter(regex)` calls (two array allocations + regex per char) with a single `charCodeAt` loop. `L` derived as `lettersOnly.length - U` with no second pass.
+
+- **`l33tVariations()` in `scoring.ts`** — hoisted `token.toLowerCase()` outside the substitution loop (was re-computed on every iteration); replaced two `split("").filter()` calls with a single char scan using `charAt`.
+
+### Housekeeping
+
+- **`.githooks/pre-push`** — new pre-push hook that blocks pushes when publishable files (`src/`, `package.json`, `tsconfig.*.json`, `bun.lock`) change without a corresponding version bump. Compares `package.json` version against the upstream branch.
+
+- **`package.json`** — added `prepare` script to auto-register `.githooks` on `bun install` / `npm install`; scripts reordered logically (`prepare` → build → clean → typecheck → test → publish); bumped `bun-types` to `^1.3.14`, `prettier` to `^3.9.4` and `typescript` to `^5.9.2`.
+
+### Files changed
+
+- `src/matching/shared.ts`
+- `src/matching/dictionary.ts`
+- `src/scoring.ts`
+- `package.json`
+- `.githooks/pre-push`
+- `.githooks/pre-push.ts`
+
 ## [2.3.1] — July 2026
 
 ### Bug Fixes
