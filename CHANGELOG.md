@@ -2,6 +2,23 @@
 
 All notable changes to **zxcvbn-ts** are documented here.
 
+## [2.3.3] — July 2026
+
+### Bug Fixes
+
+- **`frequency_lists.ts` — browser compatibility restored** — the `readFileSync` approach introduced in v2.3.1 to work around `NodeNext` moduleResolution's JSON import requirements broke browser environments (Vite, webpack) with `"node:fs has been externalized for browser compatibility"`. Reverted to a direct JSON import.
+
+- **`tsconfig.esm.json` — reverted to `module: ESNext` / `moduleResolution: Bundler`** — `NodeNext` enforcement was the root cause of the `readFileSync` workaround. `Bundler` moduleResolution doesn't enforce Node's strict JSON import attribute syntax (`with { type: "json" }`), making direct JSON imports valid again for the ESM build. The explicit `.js` extensions added in v2.3.1 remain intact and are sufficient for Node ESM consumers without requiring compiler-level enforcement.
+
+### Why not keep NodeNext?
+
+`NodeNext` moduleResolution enforces that JSON imports include a `with { type: "json" }` attribute in ESM, but that syntax is invalid in CommonJS output. Since `frequency_lists.ts` is shared across both build targets (CJS and ESM), there is no single import syntax that satisfies both compilers simultaneously. The `readFileSync` workaround solved the compile-time issue but introduced a runtime incompatibility in browser bundlers. `Bundler` moduleResolution avoids both problems.
+
+### Files changed
+
+- `src/frequency_lists.ts`
+- `tsconfig.esm.json`
+
 ## [2.3.2] — July 2026
 
 ### Performance
